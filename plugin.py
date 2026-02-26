@@ -9,13 +9,15 @@ from Components.MenuList import MenuList
 from enigma import eServiceReference
 from Components.Pixmap import Pixmap
 
+# SKIN INGRANDITA A 1280x720 (FULL HD)
 SKIN_SATLODGE = """
-<screen name="VideoPlayerSimple" position="center,center" size="1000,650" title="SatLodge VideoPlayer Simple">
-    <eLabel position="0,0" size="1000,60" backgroundColor="#002d5a" zPosition="-1" />
-    <widget name="filelist" position="20,80" size="960,480" scrollbarMode="showOnDemand" selectionColor="#f0a300" transparent="1" />
-    <eLabel position="20,575" size="960,2" backgroundColor="#f0a300" />
-    <widget name="key_red" position="20,590" size="220,40" font="Regular;22" halign="center" valign="center" backgroundColor="#9f1313" foregroundColor="#ffffff" />
-    <widget name="key_green" position="260,590" size="220,40" font="Regular;22" halign="center" valign="center" backgroundColor="#1f771f" foregroundColor="#ffffff" />
+<screen name="VideoPlayerSimple" position="center,center" size="1280,720" title="SatLodge Media Player">
+    <eLabel position="0,0" size="1280,70" backgroundColor="#002d5a" zPosition="-1" />
+    <eLabel text="SatLodge Media Player" position="30,15" size="1000,40" font="Regular;32" halign="left" transparent="1" foregroundColor="#ffffff" />
+    <widget name="filelist" position="30,90" size="1220,530" scrollbarMode="showOnDemand" selectionColor="#f0a300" transparent="1" />
+    <eLabel position="30,640" size="1220,2" backgroundColor="#f0a300" />
+    <widget name="key_red" position="30,655" size="280,50" font="Regular;24" halign="center" valign="center" backgroundColor="#9f1313" foregroundColor="#ffffff" />
+    <widget name="key_green" position="330,655" size="280,50" font="Regular;24" halign="center" valign="center" backgroundColor="#1f771f" foregroundColor="#ffffff" />
 </screen>
 """
 
@@ -40,16 +42,20 @@ class VideoPlayerSimple(Screen):
         else:
             filename = self["filelist"].getFilename()
             if filename:
-                if filename.lower().endswith((".m3u", ".m3u8")):
+                ext = filename.lower()
+                if ext.endswith((".m3u", ".m3u8")):
                     self.session.open(M3USelector, filename)
+                elif ext.endswith(".ts"):
+                    ref = eServiceReference(1, 0, filename)
+                    self.session.open(OrigMoviePlayer, ref)
                 else:
                     ref = eServiceReference(4097, 0, filename)
                     self.session.open(OrigMoviePlayer, ref)
 
 class M3USelector(Screen):
     skin = """
-    <screen name="M3USelector" position="center,center" size="850,550" title="Lista Canali Streaming">
-        <widget name="list" position="10,10" size="830,530" scrollbarMode="showOnDemand" />
+    <screen name="M3USelector" position="center,center" size="900,600" title="Lista Streaming">
+        <widget name="list" position="20,20" size="860,560" scrollbarMode="showOnDemand" />
     </screen>"""
     def __init__(self, session, filepath):
         Screen.__init__(self, session)
@@ -60,7 +66,7 @@ class M3USelector(Screen):
                 for line in f:
                     line = line.strip()
                     if line.startswith("#EXTINF"):
-                        name = line.split(",")[-1]
+                        name = line.split(",")[-1] if "," in line else "Canale"
                     elif line.startswith("http"):
                         self.playlist.append((name, line))
                         name = "Canale"
@@ -78,5 +84,5 @@ def main(session, **kwargs):
     session.open(VideoPlayerSimple)
 
 def Plugins(**kwargs):
-    # IMPORTANTE: Assicurati che il file si chiami logo_satlodge.png o cambia il nome qui sotto
+    # IMPORTANTE: main deve essere definito sopra questa riga
     return [PluginDescriptor(name="SatLodge VideoPlayer", description="Player Video e M3U8", where=PluginDescriptor.WHERE_PLUGINMENU, icon="logo_satlodge.png", fnc=main)]

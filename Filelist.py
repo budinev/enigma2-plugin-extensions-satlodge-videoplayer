@@ -54,9 +54,8 @@ class FileList(MenuList):
     def refresh(self):
         self.list = []
         try:
-            if self.directory != "/":
+            if self.directory and self.directory != "/":
                 self.list.append(FileEntryComponent(".. [TORNA AI DISCHI]", None, True))
-            
             files = listdir(self.directory)
             files.sort(key=lambda x: x.lower())
             for f in files:
@@ -64,11 +63,16 @@ class FileList(MenuList):
                 path = os_path.join(self.directory, f)
                 if os_path.isdir(path):
                     self.list.append(FileEntryComponent(f, path + "/", True))
+                # ... (nella funzione refresh del tuo Filelist.py)
                 elif self.showFiles:
-                    if f.lower().endswith((".mp4", ".mkv", ".avi", ".mp3", ".m3u", ".jpg")):
+                    # LISTA COMPLETA ESTENSIONI
+                    extensions = (
+                        ".mp4", ".mkv", ".avi", ".ts", ".m2ts", ".flv", ".wmv", ".mov",
+                        ".mp3", ".wav", ".flac", ".m3u", ".m3u8", ".jpg", ".png"
+                    )
+                    if f.lower().endswith(extensions):
                         self.list.append(FileEntryComponent(f, path, False))
-        except:
-            pass
+        except: pass
         self.l.setList(self.list)
 
     def getFilename(self):
